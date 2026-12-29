@@ -5,55 +5,203 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>个人导航</title>
   <style>
-    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --sub:#8b949e; --accent:#58a6ff; }
+    :root { --bg:#0d1117; --card:#161b22; --card2:#1c2128; --border:#30363d; --text:#e6edf3; --sub:#8b949e; --accent:#58a6ff; --green:#3fb950; --red:#f85149; }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:64px 20px; }
-    .clock { font-size:48px; font-weight:700; letter-spacing:2px; margin-bottom:6px; }
-    .date { color:var(--sub); font-size:14px; margin-bottom:32px; }
-    .search { width:100%; max-width:520px; display:flex; gap:8px; margin-bottom:36px; }
-    .search input { flex:1; padding:12px 16px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:15px; outline:none; }
-    .search input:focus { border-color:var(--accent); }
-    .search button { padding:0 18px; border-radius:10px; border:none; background:var(--accent); color:#0d1117; font-weight:600; cursor:pointer; }
-    .grid { width:100%; max-width:720px; display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:14px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; text-decoration:none; color:var(--text); transition:border-color .15s,transform .15s; }
+    body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:40px 18px 28px; }
+    .wrap { width:100%; max-width:920px; }
+    .top { text-align:center; margin-bottom:26px; }
+    .clock { font-size:48px; font-weight:700; letter-spacing:2px; line-height:1.1; }
+    .date { color:var(--sub); font-size:14px; margin-top:6px; }
+    .search { max-width:580px; margin:0 auto 28px; display:flex; gap:8px; }
+    .search select, .search input, .btn { border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:14px; outline:none; }
+    .search select { padding:0 10px; cursor:pointer; }
+    .search input { flex:1; padding:11px 14px; }
+    .search input:focus, .panel input:focus, textarea:focus { border-color:var(--accent); }
+    .btn { padding:9px 14px; background:var(--card2); cursor:pointer; white-space:nowrap; transition:border-color .15s; }
+    .btn:hover { border-color:var(--accent); }
+    .btn-primary { background:var(--accent); color:#0d1117; border-color:var(--accent); font-weight:600; }
+    .btn-primary:hover { opacity:.9; }
+
+    .grid-links { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; margin-bottom:22px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:15px; text-decoration:none; color:var(--text); transition:border-color .15s,transform .15s; }
     .card:hover { border-color:var(--accent); transform:translateY(-2px); }
-    .card .name { font-weight:600; font-size:15px; margin-bottom:4px; }
+    .card .name { font-weight:600; font-size:14px; margin-bottom:3px; }
     .card .desc { color:var(--sub); font-size:12px; }
-    footer { margin-top:auto; padding-top:48px; color:var(--sub); font-size:12px; }
+
+    .widgets { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:14px; }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+    .panel-head { display:flex; justify-content:space-between; align-items:center; }
+    .panel h3 { font-size:14px; font-weight:600; color:var(--text); }
+    .sub { color:var(--sub); font-size:12px; }
+
+    .row { display:flex; gap:6px; }
+    .row input { flex:1; min-width:0; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:13px; outline:none; }
+    .cd-list { display:flex; flex-direction:column; gap:8px; max-height:170px; overflow:auto; }
+    .cd-item { display:flex; justify-content:space-between; align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:13px; }
+    .cd-days { font-weight:700; color:var(--accent); margin:0 8px; }
+    .del { background:none; border:none; color:var(--sub); cursor:pointer; font-size:14px; }
+    .del:hover { color:var(--red); }
+
+    textarea { width:100%; min-height:130px; resize:vertical; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:13px; line-height:1.5; outline:none; font-family:inherit; }
+
+    .tool-out { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-family:ui-monospace,monospace; font-size:12px; color:var(--green); word-break:break-all; min-height:40px; }
+    .tool-btns { display:flex; flex-wrap:wrap; gap:6px; }
+
+    footer { margin-top:32px; color:var(--sub); font-size:12px; text-align:center; }
   </style>
 </head>
 <body>
-  <div class="clock" id="clock">--:--</div>
-  <div class="date" id="date"></div>
+  <div class="wrap">
+    <div class="top">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="date" id="date"></div>
+    </div>
 
-  <form class="search" action="https://www.google.com/search" target="_blank">
-    <input name="q" placeholder="搜索 Google..." autocomplete="off" />
-    <button type="submit">搜索</button>
-  </form>
+    <form class="search" id="searchForm">
+      <select id="engine" aria-label="搜索引擎">
+        <option value="https://www.google.com/search?q=">Google</option>
+        <option value="https://github.com/search?q=">GitHub</option>
+        <option value="https://search.bilibili.com/all?keyword=">B站</option>
+      </select>
+      <input id="q" placeholder="输入关键词回车搜索..." autocomplete="off" />
+      <button class="btn btn-primary" type="submit">搜索</button>
+    </form>
 
-  <div class="grid" id="grid"></div>
-  <footer>Running on Back4app Containers · nginx:alpine</footer>
+    <div class="grid-links" id="grid"></div>
+
+    <div class="widgets">
+      <section class="panel">
+        <div class="panel-head">
+          <h3>倒计时</h3>
+          <span class="sub">本地自动保存</span>
+        </div>
+        <div class="cd-list" id="cdList"></div>
+        <div class="row">
+          <input id="cdTitle" placeholder="事件名称" />
+          <input id="cdDate" type="date" />
+          <button class="btn" id="cdAdd">添加</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h3>随手备忘录</h3>
+          <button class="btn" id="memoClear" style="padding:4px 9px;font-size:12px;">清空</button>
+        </div>
+        <textarea id="memo" placeholder="记点临时笔记、命令或待办，输入即自动保存..."></textarea>
+        <span class="sub" id="memoStatus">已就绪</span>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h3>快捷小工具</h3>
+          <span class="sub">点一下自动复制</span>
+        </div>
+        <div class="tool-btns">
+          <button class="btn" id="genUuid">生成 UUID</button>
+          <button class="btn" id="genPwd">16位随机密码</button>
+          <button class="btn" id="checkIp">查当前出口 IP</button>
+        </div>
+        <div class="tool-out" id="toolOut">点击上方按钮运行...</div>
+      </section>
+    </div>
+
+    <footer>Running on Back4app Containers · nginx:alpine</footer>
+  </div>
 
   <script>
-    // 想改书签直接编辑下面数组，提交到 GitHub 就会自动重新部署
+    // 快捷书签配置
     const links = [
       { name: "GitHub", desc: "代码托管", url: "https://github.com" },
       { name: "Back4app", desc: "容器控制台", url: "https://dashboard.back4app.com/apps" },
       { name: "Gemini", desc: "AI 助手", url: "https://gemini.google.com" },
       { name: "NotebookLM", desc: "笔记与文献", url: "https://notebooklm.google.com" },
       { name: "哔哩哔哩", desc: "视频学习", url: "https://www.bilibili.com" },
-      { name: "MDN Docs", desc: "前端参考文档", url: "https://developer.mozilla.org" }
+      { name: "MDN Docs", desc: "前端参考", url: "https://developer.mozilla.org" }
     ];
     document.getElementById("grid").innerHTML = links.map(l =>
       `<a class="card" href="${l.url}" target="_blank" rel="noopener"><div class="name">${l.name}</div><div class="desc">${l.desc}</div></a>`
     ).join("");
 
+    // 时钟
     function tick() {
       const n = new Date();
-      document.getElementById("clock").textContent = n.toLocaleTimeString("zh-CN", { hour12:false, hour:"2-digit", minute:"2-digit" });
+      document.getElementById("clock").textContent = n.toLocaleTimeString("zh-CN", { hour12:false });
       document.getElementById("date").textContent = n.toLocaleDateString("zh-CN", { year:"numeric", month:"long", day:"numeric", weekday:"long" });
     }
     tick(); setInterval(tick, 1000);
+
+    // 多引擎搜索
+    document.getElementById("searchForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const kw = document.getElementById("q").value.trim();
+      if (!kw) return;
+      window.open(document.getElementById("engine").value + encodeURIComponent(kw), "_blank", "noopener");
+    });
+
+    // 倒计时
+    const CD_KEY = "nav_countdowns";
+    let cds = JSON.parse(localStorage.getItem(CD_KEY) || "null") || [
+      { title: "2027 元旦", date: "2027-01-01" }
+    ];
+    function renderCds() {
+      localStorage.setItem(CD_KEY, JSON.stringify(cds));
+      const today = new Date(); today.setHours(0,0,0,0);
+      document.getElementById("cdList").innerHTML = cds.map((c, i) => {
+        const diff = Math.ceil((new Date(c.date + "T00:00:00") - today) / 86400000);
+        const label = diff > 0 ? `还剩 ${diff} 天` : diff === 0 ? "就是今天" : `已过 ${-diff} 天`;
+        return `<div class="cd-item"><span>${c.title}<span class="sub"> (${c.date})</span></span><span><span class="cd-days">${label}</span><button class="del" data-i="${i}" title="删除">×</button></span></div>`;
+      }).join("") || `<span class="sub">暂无倒计时，在下方添加一个</span>`;
+      document.querySelectorAll(".del").forEach(btn => btn.onclick = () => {
+        cds.splice(+btn.dataset.i, 1); renderCds();
+      });
+    }
+    document.getElementById("cdAdd").onclick = () => {
+      const title = document.getElementById("cdTitle").value.trim();
+      const date = document.getElementById("cdDate").value;
+      if (!title || !date) return;
+      cds.push({ title, date });
+      document.getElementById("cdTitle").value = "";
+      renderCds();
+    };
+    renderCds();
+
+    // 备忘录
+    const MEMO_KEY = "nav_memo";
+    const memo = document.getElementById("memo");
+    const memoStatus = document.getElementById("memoStatus");
+    memo.value = localStorage.getItem(MEMO_KEY) || "";
+    memo.addEventListener("input", () => {
+      localStorage.setItem(MEMO_KEY, memo.value);
+      memoStatus.textContent = "已自动保存 · " + new Date().toLocaleTimeString("zh-CN", { hour12:false });
+    });
+    document.getElementById("memoClear").onclick = () => {
+      if (!memo.value || confirm("确定清空备忘录吗？")) {
+        memo.value = ""; localStorage.removeItem(MEMO_KEY); memoStatus.textContent = "已清空";
+      }
+    };
+
+    // 快捷小工具
+    const out = document.getElementById("toolOut");
+    async function showAndCopy(text) {
+      out.textContent = text;
+      try { await navigator.clipboard.writeText(text); out.textContent += "  (已复制)"; } catch {}
+    }
+    document.getElementById("genUuid").onclick = () => showAndCopy(crypto.randomUUID());
+    document.getElementById("genPwd").onclick = () => {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*";
+      const arr = new Uint32Array(16); crypto.getRandomValues(arr);
+      showAndCopy(Array.from(arr, x => chars[x % chars.length]).join(""));
+    };
+    document.getElementById("checkIp").onclick = async () => {
+      out.textContent = "查询中...";
+      try {
+        const d = await (await fetch("https://ipwho.is/")).json();
+        out.textContent = d.success
+          ? `${d.ip} · ${d.country} ${d.city || ""} · ${d.connection?.org || ""}`
+          : "查询失败";
+      } catch { out.textContent = "网络请求失败"; }
+    };
   </script>
 </body>
 </html>
